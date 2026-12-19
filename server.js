@@ -71,14 +71,55 @@ async function smsCountries() {
   }));
 }
 
+async function gvpnPool(country) {
+  const d = await j(`${SMS_GVPN}/numbers?country=${encodeURIComponent(country)}&limit=500`);
+  return (d.numbers || []).filter((n) => n.online);
+}
+
+// Fresh = abhi tak koi SMS nahi aaya (sms_total 0). Agar selected country me
+// fresh nahi to doosre free country se fresh number laata hai.
+async function pickFreshNumber(country) {
+  let pool = [];
+  try { pool = await gvpnPool(country); } catch {}
+
+  let fresh = pool.filter((n) => (n.sms_total || 0) === 0);
+  let switched = null;
+  if (!fresh.length) {
+    try {
+      const c = await j(`${SMS_GVPN}/countries`);
+      for (const co of c.countries || []) {
+        if (co.country_code === country || co.numbers_online <= 0) continue;
+        const p = await gvpnPool(co.country_slug);
+        const f = p.filter((n) => (n.sms_total || 0) === 0);
+        if (f.length) { fresh = f; switched = co.country; break; }
+      }
+    } catch {}
+  }
+
+  const from = (pick) => ({
+    number: pick.number,
+    country: pick.country,
+    provider: 'gvpn',
+    smsTotal: pick.sms_total || 0,
+    added: pick.added || null,
+    fresh: (pick.sms_total || 0) === 0,
+    switched,
+  });
+
+  if (fresh.length) return from(fresh[Math.floor(Math.random() * fresh.length)]);
+
+  // Kahi bhi fresh nahi → sabse kam use wala number.
+  if (pool.length) {
+    const least = [...pool].sort((a, b) => (a.sms_total || 0) - (b.sms_total || 0))[0];
+    return from(least);
+  }
+  return null;
+}
+
 async function smsNewNumber(country) {
   try {
-    const d = await j(`${SMS_GVPN}/numbers?country=${encodeURIComponent(country)}&limit=30`);
-    const online = (d.numbers || []).filter((n) => n.online);
-    if (online.length) {
-      const pick = online[Math.floor(Math.random() * online.length)];
-      return { number: pick.number, country: pick.country, provider: 'gvpn' };
-    }
+    const fresh = await pickFreshNumber(country);
+    if (fresh) return fresh;
   } catch {}
 
   const d = await j(
@@ -93,6 +134,9 @@ async function smsNewNumber(country) {
     country: String(country),
     provider: 'onlinesim',
     local,
+    smsTotal: null,
+    fresh: false,
+    switched: null,
   };
 }
 

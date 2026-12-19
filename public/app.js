@@ -248,9 +248,11 @@
   // ---------- Temp number (public shared SMS) ----------
   function renderSmsNumber() {
     $('smsNumber').textContent = smsEntry?.number || '—';
-    $('smsProvider').textContent = smsEntry
-      ? smsEntry.provider === 'gvpn' ? 'getvirtualphonenumber' : 'onlinesim'
-      : '—';
+    $('smsProvider').textContent = !smsEntry
+      ? '—'
+      : smsEntry.fresh
+        ? 'FRESH · 0 SMS'
+        : `${smsEntry.provider} · ${smsEntry.smsTotal ?? '?'} SMS`;
   }
 
   function renderSmsInbox() {
@@ -341,7 +343,10 @@
       localStorage.setItem(SMS_KEY, JSON.stringify(smsEntry));
       renderSmsNumber();
       renderSmsInbox();
-      toast('Number ready: ' + smsEntry.number);
+      const note = smsEntry.fresh
+        ? smsEntry.switched ? ` — fresh (${smsEntry.country})` : ' — fresh'
+        : ' — pehle se use wala';
+      toast('Number: ' + smsEntry.number + note);
       await refreshSms(true);
     } catch (err) {
       toast('Number nahi mila: ' + err.message, true);

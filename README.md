@@ -15,7 +15,8 @@ temp-mail.org jaisi free temporary-email website — Telegram bot wale hi provid
 - Works on mobile
 
 ### 📱 Temp Number (free, public shared)
-- Country select → random public number → live SMS inbox with code chips
+- Country select → **fresh-only** number (0 SMS, auto-switch to another country if needed) → live SMS inbox with code chips
+- Badge dikhata hai `FRESH · 0 SMS` ya `provider · N SMS`
 - Sources: `getvirtualphonenumber.com/api/v1` (primary), `onlinesim.io/api/getFreeList` (fallback)
 - Auto-refresh every 15 seconds
 
