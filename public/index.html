@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#0b1220" />
+  <meta name="description" content="KAMLESH TEMP MAIL — free temporary email address. No signup, no ads." />
+  <title>KAMLESH TEMP MAIL — Temporary Email</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <div class="brand">
+        <span class="brand-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="m3 7 9 6 9-6"/>
+          </svg>
+        </span>
+        <div>
+          <div class="brand-name">KAMLESH <span>TEMP MAIL</span></div>
+          <div class="brand-sub">Temporary email · no signup · no ads</div>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <span class="live-dot"><i></i> LIVE</span>
+        <a class="tg-link" href="https://t.me/SRCWALA1_MAIL_bot" target="_blank" rel="noopener">Telegram Bot ↗</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="hero">
+      <h1>Disposable email,<br /><span>zero drama.</span></h1>
+      <p>Get a random inbox in one click. Read verification mails and OTPs instantly. Nothing to register.</p>
+    </section>
+
+    <section class="card mailbox-card">
+      <div class="card-head">
+        <div class="card-title"><span class="step">01</span> Your temporary address</div>
+        <div class="badges">
+          <span class="badge" id="providerBadge">—</span>
+          <span class="badge soft" id="expiryBadge">—</span>
+        </div>
+      </div>
+
+      <div class="address-box">
+        <div class="address" id="addressText">—</div>
+        <button class="icon-btn" id="copyBtn" title="Copy address" aria-label="Copy address">
+          <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+          </svg>
+        </button>
+      </div>
+
+      <div class="actions">
+        <button class="btn primary" id="newBtn">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+          New email
+        </button>
+        <button class="btn" id="refreshBtn">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 5v6h-6"/></svg>
+          Refresh
+        </button>
+        <button class="btn ghost danger" id="deleteBtn">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>
+          Delete
+        </button>
+      </div>
+      <p class="hint" id="hint">Inbox har 15 second me auto-refresh hota hai.</p>
+    </section>
+
+    <section class="card inbox-card">
+      <div class="card-head">
+        <div class="card-title"><span class="step">02</span> Inbox <span class="count" id="msgCount">0</span></div>
+        <div class="auto"><i></i> Auto-refresh <b id="countdown">15s</b></div>
+      </div>
+      <div class="inbox" id="inbox">
+        <div class="empty" id="emptyState">
+          <svg viewBox="0 0 24 24" width="38" height="38" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="m3 7 9 6 9-6"/>
+          </svg>
+          <h3>Inbox khali hai</h3>
+          <p>Upar wala address kisi website me daalo — verification mail yahin aa jayega.</p>
+        </div>
+      </div>
+      <p class="disclaimer">⚠️ Public inbox: address jaan ne wala bhi inbox padh sakta hai. Sensitive/bank OTP ke liye use na karein.</p>
+    </section>
+  </main>
+
+  <footer class="wrap footer">
+    <span>© <span id="year"></span> KAMLESH TEMP MAIL</span>
+    <span>Powered by free public temp-mail APIs</span>
+  </footer>
+
+  <div class="modal" id="modal" hidden>
+    <div class="modal-backdrop" data-close></div>
+    <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="modalSubject">
+      <div class="modal-head">
+        <div>
+          <div class="modal-label">MESSAGE</div>
+          <h2 id="modalSubject">—</h2>
+        </div>
+        <button class="icon-btn" data-close aria-label="Close">✕</button>
+      </div>
+      <div class="modal-meta" id="modalMeta"></div>
+      <div class="modal-otp" id="modalOtp" hidden></div>
+      <pre class="modal-body" id="modalBody"></pre>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="/app.js" defer></script>
+</body>
+</html>

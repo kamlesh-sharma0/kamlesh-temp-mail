@@ -1,0 +1,14 @@
+{
+  "name": "kamlesh-temp-mail",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "KAMLESH TEMP MAIL — free temporary email website",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
