@@ -33,9 +33,15 @@
   <main class="wrap">
     <section class="hero">
       <h1>Disposable email,<br /><span>zero drama.</span></h1>
-      <p>Get a random inbox in one click. Read verification mails and OTPs instantly. Nothing to register.</p>
+      <p>Get a random inbox or phone number in one click. Read verification codes instantly. Nothing to register.</p>
     </section>
 
+    <div class="tabs" role="tablist">
+      <button class="tab active" data-tab="email" role="tab">📧 Temp Email</button>
+      <button class="tab" data-tab="phone" role="tab">📱 Temp Number</button>
+    </div>
+
+    <div id="tab-email" class="tab-panel">
     <section class="card mailbox-card">
       <div class="card-head">
         <div class="card-title"><span class="step">01</span> Your temporary address</div>
@@ -87,6 +93,37 @@
       </div>
       <p class="disclaimer">⚠️ Public inbox: address jaan ne wala bhi inbox padh sakta hai. Sensitive/bank OTP ke liye use na karein.</p>
     </section>
+    </div>
+
+    <div id="tab-phone" class="tab-panel" hidden>
+      <section class="card mailbox-card">
+        <div class="card-head">
+          <div class="card-title"><span class="step">01</span> Your temporary number</div>
+          <div class="badges"><span class="badge" id="smsProvider">—</span></div>
+        </div>
+        <div class="address-box">
+          <div class="address" id="smsNumber">—</div>
+          <button class="icon-btn" id="smsCopyBtn" aria-label="Copy number" title="Copy number">
+            <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          </button>
+        </div>
+        <div class="actions">
+          <select id="smsCountry" class="select" aria-label="Country"></select>
+          <button class="btn primary" id="smsNewBtn">Get number</button>
+          <button class="btn" id="smsRefreshBtn">Refresh SMS</button>
+        </div>
+        <p class="hint">⚠️ Ye <b>public shared number</b> hai — koi bhi iska inbox dekh sakta hai. 30 min baad codes chhupe jaate hain. Sirf testing/privacy ke liye — bank, payment ya important accounts ke liye nahi.</p>
+      </section>
+
+      <section class="card inbox-card">
+        <div class="card-head">
+          <div class="card-title"><span class="step">02</span> SMS inbox <span class="count" id="smsCount">0</span></div>
+          <div class="auto"><i></i> Auto-refresh <b id="smsCountdown">15s</b></div>
+        </div>
+        <div class="inbox" id="smsInbox"></div>
+        <p class="disclaimer">Kai websites VoIP/virtual numbers block karti hain — SMS aaye bhi to signup reject ho sakta hai.</p>
+      </section>
+    </div>
   </main>
 
   <footer class="wrap footer">

@@ -1,12 +1,19 @@
 (async () => {
   const $ = (id) => document.getElementById(id);
   const KEY = 'ktm_box_v1';
+  const SMS_KEY = 'ktm_sms_v1';
   const REFRESH_EVERY = 15;
 
   let box = null;
   let messages = [];
   let seconds = REFRESH_EVERY;
   let busy = false;
+
+  let smsEntry = null;
+  let smsCountries = [];
+  let smsMessages = [];
+  let smsSeconds = REFRESH_EVERY;
+  let smsBusy = false;
 
   const LABELS = {
     tempboxy: 'tempboxy · no-expiry',
@@ -238,6 +245,139 @@
     }
   }
 
+  // ---------- Temp number (public shared SMS) ----------
+  function renderSmsNumber() {
+    $('smsNumber').textContent = smsEntry?.number || '—';
+    $('smsProvider').textContent = smsEntry
+      ? smsEntry.provider === 'gvpn' ? 'getvirtualphonenumber' : 'onlinesim'
+      : '—';
+  }
+
+  function renderSmsInbox() {
+    const list = $('smsInbox');
+    list.innerHTML = '';
+    $('smsCount').textContent = String(smsMessages.length);
+
+    if (!smsMessages.length) {
+      const empty = document.createElement('div');
+      empty.className = 'empty';
+      empty.innerHTML =
+        '<svg viewBox="0 0 24 24" width="38" height="38" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg>' +
+        '<h3>Koi SMS nahi</h3><p>Number kisi service pe daalo — code yahin dikh jayega.</p>';
+      list.appendChild(empty);
+      return;
+    }
+
+    smsMessages.forEach((m) => {
+      const row = document.createElement('div');
+      row.className = 'msg';
+      row.style.cursor = 'default';
+
+      const dot = document.createElement('span');
+      dot.className = 'msg-dot';
+
+      const main = document.createElement('div');
+      main.className = 'msg-main';
+      const top = document.createElement('div');
+      top.className = 'msg-bottom';
+      top.style.marginTop = '0';
+      if (m.service) {
+        const svc = document.createElement('span');
+        svc.className = 'sms-service';
+        svc.textContent = m.service;
+        top.appendChild(svc);
+      }
+      if (m.code) {
+        const chip = document.createElement('span');
+        chip.className = 'otp-chip';
+        chip.textContent = 'CODE ' + m.code;
+        top.appendChild(chip);
+      }
+      if (m.date) {
+        const date = document.createElement('span');
+        date.className = 'msg-date';
+        date.textContent = fmtDate(m.date);
+        top.appendChild(date);
+      }
+      const text = document.createElement('div');
+      text.className = 'sms-text';
+      text.textContent = m.text || '';
+      const from = document.createElement('div');
+      from.className = 'msg-from';
+      from.textContent = m.from ? 'From: ' + m.from : '';
+      main.append(top, text, from);
+      row.append(dot, main);
+      list.appendChild(row);
+    });
+  }
+
+  async function loadCountries() {
+    try {
+      const d = await api('/api/sms/countries', {});
+      smsCountries = d.countries || [];
+      const sel = $('smsCountry');
+      sel.innerHTML = '';
+      smsCountries.forEach((c) => {
+        const o = document.createElement('option');
+        o.value = c.slug;
+        o.textContent = c.name;
+        sel.appendChild(o);
+      });
+      if (!smsEntry && smsCountries.length) $('smsNewBtn').click();
+    } catch (err) {
+      toast('Countries load fail: ' + err.message, true);
+    }
+  }
+
+  async function newSmsNumber() {
+    if (smsBusy) return;
+    smsBusy = true;
+    $('smsNewBtn').disabled = true;
+    $('smsRefreshBtn').disabled = true;
+    try {
+      const d = await api('/api/sms/number', { country: $('smsCountry').value });
+      smsEntry = d.number;
+      smsMessages = [];
+      localStorage.setItem(SMS_KEY, JSON.stringify(smsEntry));
+      renderSmsNumber();
+      renderSmsInbox();
+      toast('Number ready: ' + smsEntry.number);
+      await refreshSms(true);
+    } catch (err) {
+      toast('Number nahi mila: ' + err.message, true);
+    } finally {
+      smsBusy = false;
+      $('smsNewBtn').disabled = false;
+      $('smsRefreshBtn').disabled = false;
+    }
+  }
+
+  async function refreshSms(quiet = false) {
+    if (!smsEntry || smsBusy) return;
+    try {
+      const d = await api('/api/sms/inbox', { number: smsEntry });
+      smsMessages = d.messages || [];
+      renderSmsInbox();
+    } catch (err) {
+      if (!quiet) toast('SMS refresh fail: ' + err.message, true);
+    }
+  }
+
+  async function copySms() {
+    if (!smsEntry) return;
+    try {
+      await navigator.clipboard.writeText(smsEntry.number);
+    } catch {
+      const ta = document.createElement('textarea');
+      ta.value = smsEntry.number;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      ta.remove();
+    }
+    toast('Number copy ho gaya');
+  }
+
   function tick() {
     seconds -= 1;
     if (seconds <= 0) {
@@ -245,12 +385,30 @@
       refreshInbox(true);
     }
     $('countdown').textContent = seconds + 's';
+
+    smsSeconds -= 1;
+    if (smsSeconds <= 0) {
+      smsSeconds = REFRESH_EVERY;
+      refreshSms(true);
+    }
+    $('smsCountdown').textContent = smsSeconds + 's';
   }
 
   $('newBtn').addEventListener('click', newMail);
   $('refreshBtn').addEventListener('click', () => refreshInbox());
   $('deleteBtn').addEventListener('click', deleteMail);
   $('copyBtn').addEventListener('click', copyAddress);
+  $('smsNewBtn').addEventListener('click', newSmsNumber);
+  $('smsRefreshBtn').addEventListener('click', () => refreshSms());
+  $('smsCopyBtn').addEventListener('click', copySms);
+  document.querySelectorAll('.tab').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.tab').forEach((b) => b.classList.toggle('active', b === btn));
+      $('tab-email').hidden = btn.dataset.tab !== 'email';
+      $('tab-phone').hidden = btn.dataset.tab !== 'phone';
+      if (btn.dataset.tab === 'phone') refreshSms(true);
+    });
+  });
   $('modal').addEventListener('click', (e) => {
     if (e.target.hasAttribute('data-close')) closeModal();
   });
@@ -271,6 +429,18 @@
   } catch {
     await createFirst();
   }
+
+  renderSmsNumber();
+  renderSmsInbox();
+  try {
+    const savedSms = JSON.parse(localStorage.getItem(SMS_KEY) || 'null');
+    if (savedSms?.number) {
+      smsEntry = savedSms;
+      renderSmsNumber();
+      refreshSms(true);
+    }
+  } catch {}
+  await loadCountries();
 
   setInterval(tick, 1000);
 })();

@@ -5,6 +5,7 @@ temp-mail.org jaisi free temporary-email website — Telegram bot wale hi provid
 **Live:** https://kamlesh-temp-mail.onrender.com
 
 ## Features
+### 📧 Temp Email
 - One-click random address (auto-generates on first visit)
 - Copy address, New email, Refresh, Delete
 - Inbox list with subjects, senders, dates and auto-detected OTP chips
@@ -12,6 +13,16 @@ temp-mail.org jaisi free temporary-email website — Telegram bot wale hi provid
 - Auto-refresh every 15 seconds
 - No signup, no ads
 - Works on mobile
+
+### 📱 Temp Number (free, public shared)
+- Country select → random public number → live SMS inbox with code chips
+- Sources: `getvirtualphonenumber.com/api/v1` (primary), `onlinesim.io/api/getFreeList` (fallback)
+- Auto-refresh every 15 seconds
+
+> ⚠️ Public/shared inboxes — **koi bhi** messages dekh sakta hai. Codes 30 min ke baad
+> partly masked ho jaate hain. Sirf testing/privacy ke liye; bank, payment, ya important
+> accounts ke liye **nahi**. Kai services VoIP/virtual numbers block karti hain.
+> Is feature ka matlab third-party verification bypass karna **nahi** hai.
 
 ## Stack
 - Node.js built-in `http` server (zero runtime dependencies)
@@ -33,6 +44,9 @@ pnpm start     # http://localhost:3000
 | POST | `/api/read` | `{box, id}` | poora message |
 | POST | `/api/delete` | `{box}` | mailbox delete |
 | GET | `/api/health` | — | health check |
+| POST | `/api/sms/countries` | — | free number countries |
+| POST | `/api/sms/number` | `{country}` | random public number |
+| POST | `/api/sms/inbox` | `{number}` | SMS list + codes |
 
 Box object browser ke localStorage me rehta hai — server stateless hai.
 
